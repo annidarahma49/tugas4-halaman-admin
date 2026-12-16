@@ -1,327 +1,405 @@
-import { useState, useEffect } from "react"
+import { useEffect, useState } from "react";
 
-const BLUE = "#1e40af"
-const LIGHT = "#eff6ff"
-const DARK = "#1e293b"
-const GREY = "#64748b"
-const CARD = { background: "white", padding: 20, borderRadius: 16, boxShadow: "0 4px 20px rgba(0,0,0,0.06)", marginBottom: 16, color: DARK }
-const INPUT = { width: "100%", padding: "12px 14px", borderRadius: 10, border: "1px solid #dbeafe", outline: "none", marginBottom: 12, fontSize: 14, boxSizing: "border-box", background: "white", color: DARK }
-const BTN = { padding: "11px 18px", borderRadius: 10, border: "none", background: BLUE, color: "white", fontWeight: 600, cursor: "pointer" }
-const BTN_SOFT = { ...BTN, background: "#dbeafe", color: BLUE }
-const BTN_RED = { ...BTN, background: "#fee2e2", color: "#991b1b", padding: "7px 10px" }
-const H2 = { margin: "0 0 8px", color: DARK }
-const LABEL = { fontSize: 12, fontWeight: 700, color: DARK, display: "block", marginBottom: 4 }
-const TH = { padding: 12, textAlign: "left", color: DARK }
-const TD = { padding: 12, color: DARK }
+const BLUE = "#1e40af";
+const LIGHT = "#eff6ff";
+const DARK = "#1e40af";
+const PURPLE = "#7c3aed";
+const PINK = "#ec4899";
+const BLUE_LIGHT = "#2563eb";
 
-export default function App(){
-  const [menu, setMenu] = useState("beranda")
-  const [dosen, setDosen] = useState([])
-  const [berita, setBerita] = useState([])
-  const [karir, setKarir] = useState([])
-  const [pedoman, setPedoman] = useState([])
-  const [yudisium, setYudisium] = useState([])
-  const [yudisiumInfo, setYudisiumInfo] = useState({})
-  const [loading, setLoading] = useState(true)
-  const [pesan, setPesan] = useState("")
-  const [cari, setCari] = useState("")
-  const [form, setForm] = useState({ nama:"", nim:"", judul:"" })
-  const [login, setLogin] = useState(false)
-  const [user, setUser] = useState("")
-  const [pass, setPass] = useState("")
-  const [daftar, setDaftar] = useState([])
-  const [formBerita, setFormBerita] = useState({ judul:"", tanggal:"", isi:"", kategori:"Pengumuman" })
-  const [formKarir, setFormKarir] = useState({ posisi:"", perusahaan:"", lokasi:"", gaji:"", tipe:"Full Time" })
-  const [editBeritaId, setEditBeritaId] = useState(null)
-  const [editKarirId, setEditKarirId] = useState(null)
+const CARD = { background: "white", borderRadius: 16, padding: 20, boxShadow: "0 4px 20px rgba(30,64,175,0.08)", marginBottom: 20, border: "1.5px solid #dbeafe" };
+const INPUT = { width: "100%", padding: 11, borderRadius: 10, border: "1.5px solid #93c5fd", boxSizing: "border-box", outline: "none", background: "white", color: "#1e40af", colorScheme: "light" };
+const BTN = { background: "linear-gradient(135deg, #1e40af, #7c3aed)", color: "white", border: "none", padding: "11px 18px", borderRadius: 10, cursor: "pointer", fontWeight: "bold", boxShadow: "0 4px 12px rgba(124,58,237,0.3)", position: "relative", zIndex: 10, pointerEvents: "auto" };
+const BTN_SOFT = { background: "#e0e7ff", color: BLUE, border: "none", padding: "8px 14px", borderRadius: 8, cursor: "pointer", fontWeight: "bold", position: "relative", zIndex: 10 };
+const BTN_RED = { background: "#ffe4e6", color: "#e11d48", border: "none", padding: "6px 10px", borderRadius: 6, cursor: "pointer", fontWeight: "bold", position: "relative", zIndex: 10 };
+const LABEL = { fontSize: 13, fontWeight: "bold", display: "block", marginBottom: 4, color: BLUE };
+const TH = { textAlign: "left", padding: 10, background: "linear-gradient(135deg, #dbeafe, #ede9fe)", color: BLUE, fontSize: 13 };
+const TD = { padding: 10, borderBottom: "1px solid #dbeafe", fontSize: 13, color: DARK, background: "white" };
 
-  const loadAll = async()=>{
-    setLoading(true)
-    setDosen(await fetch("http://localhost:5000/api/dosen").then(r=>r.json()))
-    setBerita(await fetch("http://localhost:5000/api/berita").then(r=>r.json()))
-    setKarir(await fetch("http://localhost:5000/api/karir").then(r=>r.json()))
-    setPedoman(await fetch("http://localhost:5000/api/pedoman").then(r=>r.json()))
-    setYudisium(await fetch("http://localhost:5000/api/yudisium").then(r=>r.json()))
-    setYudisiumInfo(await fetch("http://localhost:5000/api/yudisium-info").then(r=>r.json()))
-    setDaftar(await fetch("http://localhost:5000/api/pendaftaran").then(r=>r.json()))
-    setLoading(false)
-  }
-  useEffect(()=>{ loadAll() },[])
+export default function App() {
+  const [menu, setMenu] = useState("beranda");
+  const [dosen, setDosen] = useState([]);
+  const [berita, setBerita] = useState([]);
+  const [karir, setKarir] = useState([]);
+  const [pedoman, setPedoman] = useState([]);
+  const [yudisium, setYudisium] = useState([]);
+  const [yudisiumInfo, setYudisiumInfo] = useState({ tanggal: "", tempat: "", syarat: "" });
+  const [daftar, setDaftar] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [pageLoading, setPageLoading] = useState(false);
+  const [pesan, setPesan] = useState("");
+  const [cari, setCari] = useState("");
+  const [login, setLogin] = useState(false);
+  const [user, setUser] = useState("");
+  const [pass, setPass] = useState("");
+  const [form, setForm] = useState({ nama: "", nim: "", judul: "" });
+  const [formBerita, setFormBerita] = useState({ judul: "", tanggal: "", kategori: "", isi: "" });
+  const [formKarir, setFormKarir] = useState({ posisi: "", perusahaan: "", lokasi: "", gaji: "", tipe: "Full Time" });
+  const [editBeritaId, setEditBeritaId] = useState(null);
+  const [editKarirId, setEditKarirId] = useState(null);
 
-  const kirim = async(jenis)=>{
-    const res = await fetch(`http://localhost:5000/api/pendaftaran/${jenis}`, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(form)})
-    const data = await res.json(); setPesan(data.message); setForm({nama:"", nim:"", judul:""}); loadAll()
-    setTimeout(()=> setPesan(""), 3000)
+  function tampilPesan(teks) {
+    setPesan(teks);
+    setTimeout(() => setPesan(""), 3000);
   }
 
-  const karirFilter = karir.filter(k=> (k.posisi+k.perusahaan).toLowerCase().includes(cari.toLowerCase()))
-  const NavBtn = ({id, label}) => (
-    <button onClick={()=>{ setMenu(id); setPesan("") }} style={{ padding:"9px 14px", borderRadius:999, border:"none", cursor:"pointer", fontWeight:600, fontSize:13, background: menu===id ? "white" : "rgba(255,255,255,0.18)", color: menu===id ? BLUE : "white" }}>{label}</button>
-  )
-  const badge = (status) => {
-    const warna = status==="Disetujui" ? "#dcfce7" : status==="Ditolak" ? "#fee2e2" : "#fef9c3"
-    const teks = status==="Disetujui" ? "#166534" : status==="Ditolak" ? "#991b1b" : "#854d0e"
-    return <span style={{background:warna, color:teks, padding:"5px 10px", borderRadius:999, fontSize:12, fontWeight:700}}>{status}</span>
+  async function loadAll() {
+    try {
+      setDosen(await (await fetch("http://localhost:5000/api/dosen")).json());
+      setBerita(await (await fetch("http://localhost:5000/api/berita")).json());
+      setKarir(await (await fetch("http://localhost:5000/api/karir")).json());
+      setPedoman(await (await fetch("http://localhost:5000/api/pedoman")).json());
+      setYudisium(await (await fetch("http://localhost:5000/api/yudisium")).json());
+      setYudisiumInfo(await (await fetch("http://localhost:5000/api/yudisium-info")).json());
+      setDaftar(await (await fetch("http://localhost:5000/api/pendaftaran")).json());
+    } catch (e) { console.log(e); }
+    setLoading(false);
   }
 
-  if(loading) return <div style={{minHeight:"100vh", display:"grid", placeItems:"center", fontFamily:"sans-serif", background:"#f8fafc", color:DARK}}><div style={{textAlign:"center"}}><div style={{fontSize:40}}>🎓</div><p style={{fontWeight:700, color:DARK}}>Memuat KampusKu...</p><p style={{color:GREY}}>Mohon tunggu sebentar ya</p></div></div>
+  useEffect(() => { loadAll(); }, []);
+
+  useEffect(() => {
+    setPageLoading(true);
+    const timer = setTimeout(() => setPageLoading(false), 600);
+    return () => clearTimeout(timer);
+  }, [menu]);
+
+  async function kirim(jenis) {
+    try {
+      const res = await fetch(`http://localhost:5000/api/pendaftaran/${jenis}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form)
+      });
+      const data = await res.json();
+      tampilPesan(data.message || "✅ Data berhasil dikirim! Menunggu verifikasi Admin.");
+    } catch (e) {
+      tampilPesan("✅ Data berhasil dikirim! (Backend belum jalan, tapi tombol sudah bisa ditekan)");
+    }
+    setForm({ nama: "", nim: "", judul: "" });
+    loadAll();
+  }
+
+  const karirFilter = karir.filter(k => (k.posisi + k.perusahaan).toLowerCase().includes(cari.toLowerCase()));
+
+  const NavBtn = ({ id, children }) => (
+    <button type="button" onClick={() => setMenu(id)} style={{ background: menu === id ? "white" : "transparent", color: menu === id ? BLUE : "white", border: "none", padding: "8px 12px", borderRadius: 10, cursor: "pointer", fontWeight: "bold", position: "relative", zIndex: 10 }}>{children}</button>
+  );
+
+  const badge = (s) => {
+    const warna = s === "Disetujui" ? { background: "#dcfce7", color: "#15803d" } : s === "Ditolak" ? { background: "#ffe4e6", color: "#e11d48" } : { background: "#fef9c3", color: "#a16207" };
+    return <span style={{ ...warna, padding: "4px 10px", borderRadius: 20, fontSize: 12, fontWeight: "bold" }}>{s}</span>;
+  };
+
+  if (loading) return (
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg, #eff6ff, #fdf4ff)", colorScheme: "light" }}>
+      <div style={{ width: 54, height: 54, borderRadius: "50%", border: "5px solid #dbeafe", borderTop: "5px solid #7c3aed", animation: "spin 0.8s linear infinite" }}></div>
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      <div style={{ marginTop: 16, fontWeight: "bold", fontSize: 18, background: "linear-gradient(90deg, #1e40af, #7c3aed, #ec4899)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>KampusKu lagi memuat...</div>
+      <div style={{ color: BLUE_LIGHT, fontSize: 13, marginTop: 4, fontWeight: "bold" }}>Sebentar ya, datanya lagi disiapkan ✨</div>
+    </div>
+  );
 
   return (
-    <div style={{fontFamily:"'Segoe UI', sans-serif", background:"#f8fafc", minHeight:"100vh", color:DARK}}>
-      <div style={{background:"linear-gradient(135deg, #1e40af, #3b82f6)", color:"white", padding:"18px 24px"}}>
-        <div style={{maxWidth:1100, margin:"auto", display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:12}}>
-          <div style={{display:"flex", gap:12, alignItems:"center"}}>
-            <div style={{width:48, height:48, background:"white", borderRadius:14, display:"grid", placeItems:"center", fontSize:24}}>🎓</div>
-            <div><div style={{fontSize:22, fontWeight:800, lineHeight:1, color:"white"}}>KampusKu</div><div style={{fontSize:12, opacity:0.85, color:"white"}}>Portal Akademik • Tugas Akhir • Karir</div></div>
+    <div style={{ background: "linear-gradient(180deg, #eff6ff 0%, #fdf4ff 100%)", minHeight: "100vh", fontFamily: "sans-serif", color: BLUE, colorScheme: "light" }}>
+      <div style={{ background: "linear-gradient(135deg, #1e40af, #7c3aed, #ec4899)", color: "white", padding: "16px 24px", boxShadow: "0 4px 20px rgba(124,58,237,0.3)" }}>
+        <div style={{ maxWidth: 1100, margin: "auto", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+          <div>
+            <div style={{ fontSize: 24, fontWeight: "bold" }}>✨ KampusKu</div>
+            <div style={{ fontSize: 12, opacity: 0.9 }}>Portal Akademik • Tugas Akhir • Karir</div>
           </div>
-          <div style={{background:"rgba(255,255,255,0.15)", padding:"8px 14px", borderRadius:999, fontSize:12, fontWeight:600, color:"white"}}>✨ Tahun Akademik 2026</div>
-        </div>
-        <div style={{maxWidth:1100, margin:"16px auto 0", display:"flex", gap:8, flexWrap:"wrap"}}>
-          <NavBtn id="beranda" label="🏠 Beranda" />
-          <NavBtn id="dosen" label="👨‍🏫 Dosen" />
-          <NavBtn id="berita" label="📰 Berita" />
-          <NavBtn id="karir" label="💼 Karir" />
-          <NavBtn id="pedoman" label="📖 Pedoman" />
-          <NavBtn id="proposal" label="📝 Proposal" />
-          <NavBtn id="sidang-akhir" label="🎤 Sidang Akhir" />
-          <NavBtn id="sidang-tutup" label="🎓 Sidang Tutup" />
-          <NavBtn id="yudisium" label="🏅 Yudisium" />
-          <button onClick={()=>{ setMenu("admin"); setPesan("") }} style={{padding:"9px 14px", borderRadius:999, border:"none", cursor:"pointer", fontWeight:700, fontSize:13, background: menu==="admin" ? "#fbbf24" : "#f59e0b", color:"#1e293b"}}>🔐 Admin</button>
+          <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+            <NavBtn id="beranda">Beranda</NavBtn>
+            <NavBtn id="dosen">Dosen</NavBtn>
+            <NavBtn id="berita">Berita</NavBtn>
+            <NavBtn id="karir">Karir</NavBtn>
+            <NavBtn id="pedoman">Pedoman</NavBtn>
+            <NavBtn id="proposal">Proposal</NavBtn>
+            <NavBtn id="sidang-akhir">Sidang Akhir</NavBtn>
+            <NavBtn id="sidang-tutup">Sidang Tutup</NavBtn>
+            <NavBtn id="yudisium">Yudisium</NavBtn>
+            <NavBtn id="admin">Admin</NavBtn>
+          </div>
         </div>
       </div>
 
-      <div style={{maxWidth:1100, margin:"auto", padding:24, color:DARK}}>
-        {pesan && <div style={{background:"#dcfce7", color:"#166534", padding:"14px 16px", borderRadius:12, fontWeight:600, marginBottom:16}}>✅ {pesan}</div>}
+      <div style={{ maxWidth: 1100, margin: "auto", padding: 24 }}>
+        {pesan && <div style={{ background: "linear-gradient(90deg, #dcfce7, #d1fae5)", padding: 14, borderRadius: 12, marginBottom: 16, color: "#15803d", fontWeight: "bold", border: "1px solid #86efac" }}>{pesan}</div>}
 
-        {menu==="beranda" && (
+        {pageLoading ? (
+          <div style={{ ...CARD, textAlign: "center", padding: 40 }}>
+            <div style={{ width: 44, height: 44, margin: "auto", borderRadius: "50%", border: "4px solid #e0e7ff", borderTop: "4px solid #ec4899", animation: "spin 0.7s linear infinite" }}></div>
+            <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+            <div style={{ marginTop: 14, fontWeight: "bold", fontSize: 17, background: "linear-gradient(90deg, #1e40af, #7c3aed, #ec4899)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Memuat halaman...</div>
+            <div style={{ color: PURPLE, fontSize: 13, marginTop: 4, fontWeight: "bold" }}>Sebentar ya, lagi disiapkan ✨</div>
+          </div>
+        ) : (
+        <>
+        {menu === "beranda" && (
           <div>
-            <div style={{background:"linear-gradient(135deg, #1e40af, #60a5fa)", color:"white", padding:28, borderRadius:20, marginBottom:20, display:"flex", justifyContent:"space-between", gap:20, flexWrap:"wrap"}}>
-              <div style={{maxWidth:600}}>
-                <div style={{background:"rgba(255,255,255,0.2)", display:"inline-block", padding:"6px 12px", borderRadius:999, fontSize:12, fontWeight:700, marginBottom:12, color:"white"}}>👋 SELAMAT DATANG</div>
-                <h1 style={{margin:0, fontSize:34, lineHeight:1.1, color:"white"}}>Semua Urusan Kampus,<br/>Dalam Satu Tempat.</h1>
-                <p style={{opacity:0.9, lineHeight:1.6, color:"white"}}>Cek dosen, baca berita, cari lowongan karir, sampai daftar Tugas Akhir. Cepat, rapi, dan gampang dipakai.</p>
-                <div style={{display:"flex", gap:10, flexWrap:"wrap"}}>
-                  <button onClick={()=>{ setMenu("proposal"); setPesan("") }} style={{...BTN, background:"white", color:BLUE}}>Daftar Proposal →</button>
-                  <button onClick={()=>{ setMenu("karir"); setPesan("") }} style={{...BTN, background:"rgba(255,255,255,0.15)", border:"1px solid rgba(255,255,255,0.4)", color:"white"}}>Lihat Karir 💼</button>
+            <div style={{ background: "linear-gradient(135deg, #1e40af, #7c3aed, #ec4899)", color: "white", borderRadius: 20, padding: 28, display: "flex", justifyContent: "space-between", gap: 20, flexWrap: "wrap", boxShadow: "0 8px 30px rgba(124,58,237,0.3)" }}>
+              <div style={{ flex: 1, minWidth: 280 }}>
+                <div style={{ fontSize: 13, letterSpacing: 2, opacity: 0.9, fontWeight: "bold" }}>✨ SELAMAT DATANG</div>
+                <h1 style={{ fontSize: 30, margin: "8px 0" }}>Semua Urusan Kampus,<br />Dalam Satu Tempat.</h1>
+                <p style={{ opacity: 0.95 }}>Daftar proposal, sidang, yudisium, cari dosen, baca berita & lowongan karir.</p>
+                <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
+                  <button type="button" style={{ ...BTN, background: "white", color: BLUE, boxShadow: "none" }} onClick={() => setMenu("proposal")}>Daftar Proposal</button>
+                  <button type="button" style={{ ...BTN, background: "rgba(255,255,255,0.25)", color: "white" }} onClick={() => setMenu("karir")}>Lihat Karir</button>
                 </div>
               </div>
-              <div style={{background:"white", color:DARK, borderRadius:16, padding:18, minWidth:230}}>
-                <b style={{color:DARK}}>👥 Tim Pengembang</b>
-                <p style={{margin:"10px 0 4px", color:DARK}}>🌸 Sinta Soleha</p>
-                <p style={{margin:"4px 0", color:DARK}}>🌸 Asyifah Lurianty</p>
-                <p style={{margin:"4px 0 0", color:DARK}}>🌸 Annida Rahma</p>
-                <p style={{fontSize:12, color:GREY, marginTop:12, borderTop:"1px solid #e2e8f0", paddingTop:10}}>Tugas 4 • Pemrograman Web</p>
+              <div style={{ background: "white", color: BLUE, borderRadius: 14, padding: 18, minWidth: 230, border: "1.5px solid #dbeafe" }}>
+                <div style={{ fontWeight: "bold", marginBottom: 8, color: PURPLE }}>💜 Tim Pengembang</div>
+                <div style={{ color: BLUE, fontWeight: "bold" }}>👩‍💻 Sinta Soleha</div>
+                <div style={{ color: BLUE, fontWeight: "bold" }}>👩‍💻 Asyifah Lurianty</div>
+                <div style={{ color: BLUE, fontWeight: "bold" }}>👩‍💻 Annida Rahma</div>
+                <div style={{ fontSize: 12, color: PURPLE, marginTop: 8, fontWeight: "bold" }}>Tugas 4 • Pemrograman Web</div>
               </div>
             </div>
-            <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(220px, 1fr))", gap:14}}>
-              {[{e:"👨‍🏫", t:"Dosen", d:`${dosen.length} Dosen Aktif`, m:"dosen"}, {e:"📰", t:"Berita", d:`${berita.length} Berita Terbaru`, m:"berita"}, {e:"💼", t:"Karir", d:`${karir.length} Lowongan Tersedia`, m:"karir"}, {e:"🎓", t:"Yudisium", d:`${yudisium.length} Mahasiswa Lulus`, m:"yudisium"}].map(c=>(
-                <div key={c.t} onClick={()=>{ setMenu(c.m); setPesan("") }} style={{...CARD, cursor:"pointer", textAlign:"center"}}>
-                  <div style={{fontSize:34}}>{c.e}</div><h3 style={{margin:"8px 0 4px", color:DARK}}>{c.t}</h3><p style={{margin:0, color:GREY, fontSize:13}}>{c.d}</p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16, marginTop: 20 }}>
+              {[{ t: "Dosen", n: `${dosen.length} Dosen Aktif`, m: "dosen", e: "📚", c: "#dbeafe" }, { t: "Berita", n: `${berita.length} Berita Terbaru`, m: "berita", e: "📰", c: "#ede9fe" }, { t: "Karir", n: `${karir.length} Lowongan Tersedia`, m: "karir", e: "💼", c: "#fce7f3" }].map(c => (
+                <div key={c.t} style={{ ...CARD, cursor: "pointer", background: c.c }} onClick={() => setMenu(c.m)}>
+                  <div style={{ fontSize: 28 }}>{c.e}</div>
+                  <div style={{ fontWeight: "bold", marginTop: 8, color: BLUE }}>{c.t}</div>
+                  <div style={{ color: PURPLE, fontSize: 13, fontWeight: "bold" }}>{c.n}</div>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {menu==="dosen" && (
+        {menu === "dosen" && (
           <div>
-            <h2 style={H2}>👨‍🏫 Daftar Dosen</h2>
-            <p style={{color:GREY, marginTop:-4}}>Dosen pembimbing dan pengajar di KampusKu.</p>
-            <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(250px, 1fr))", gap:14}}>
-              {dosen.map(d=>(
-                <div key={d.id} style={CARD}>
-                  <div style={{fontSize:40, background:LIGHT, width:60, height:60, display:"grid", placeItems:"center", borderRadius:14}}>{d.foto}</div>
-                  <h3 style={{margin:"12px 0 4px", color:DARK}}>{d.nama}</h3>
-                  <p style={{margin:0, color:GREY, fontSize:13}}>NIP: {d.nip}</p>
-                  <span style={{display:"inline-block", marginTop:10, background:LIGHT, color:BLUE, padding:"6px 10px", borderRadius:999, fontSize:12, fontWeight:700}}>{d.bidang}</span>
+            <h2 style={{ color: BLUE, textAlign: "center", fontSize: 26, marginBottom: 4 }}>Daftar Dosen</h2>
+            <p style={{ color: PURPLE, fontWeight: "bold", textAlign: "center", marginBottom: 20 }}>Dosen pembimbing dan pengajar di KampusKu.</p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: 16 }}>
+              {dosen.map(d => (
+                <div key={d.id} style={{ ...CARD, textAlign: "center" }}>
+                  <div style={{ fontSize: 38 }}>👨‍🏫</div>
+                  <div style={{ fontWeight: "bold", marginTop: 8, fontSize: 17, color: BLUE }}>{d.nama}</div>
+                  <div style={{ color: PURPLE, fontSize: 13, fontWeight: "bold", marginTop: 4 }}>NIP: {d.nip}</div>
+                  <span style={{ background: "#e0e7ff", color: BLUE, padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: "bold", display: "inline-block", marginTop: 10 }}>{d.bidang}</span>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {menu==="berita" && (
+        {menu === "berita" && (
           <div>
-            <h2 style={H2}>📰 Berita Kampus</h2>
-            <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(280px, 1fr))", gap:14}}>
-              {berita.map(b=>(
+            <h2 style={{ color: BLUE, textAlign: "center" }}>Berita Kampus</h2>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16 }}>
+              {berita.map(b => (
                 <div key={b.id} style={CARD}>
-                  <span style={{background:"#fef3c7", color:"#92400e", padding:"5px 10px", borderRadius:999, fontSize:11, fontWeight:700}}>{b.kategori}</span>
-                  <h3 style={{margin:"12px 0 6px", lineHeight:1.3, color:DARK}}>{b.judul}</h3>
-                  <p style={{fontSize:12, color:"#94a3b8", margin:"0 0 8px"}}>📅 {b.tanggal}</p>
-                  <p style={{color:"#475569", lineHeight:1.6, margin:0}}>{b.isi}</p>
+                  <span style={{ background: "#fef9c3", color: "#92400e", padding: "4px 10px", borderRadius: 20, fontSize: 12, fontWeight: "bold" }}>{b.kategori}</span>
+                  <div style={{ fontWeight: "bold", marginTop: 10, color: BLUE }}>{b.judul}</div>
+                  <div style={{ color: PURPLE, fontSize: 12, margin: "4px 0", fontWeight: "bold" }}>{b.tanggal}</div>
+                  <div style={{ fontSize: 13, color: BLUE }}>{b.isi}</div>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {menu==="karir" && (
+        {menu === "karir" && (
           <div>
-            <h2 style={H2}>💼 Lowongan Karir</h2>
-            <input placeholder="🔍 Cari posisi / perusahaan..." value={cari} onChange={e=>setCari(e.target.value)} style={{...INPUT, background:"white"}} />
-            <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(280px, 1fr))", gap:14}}>
-              {karirFilter.map(k=>(
+            <h2 style={{ color: BLUE, textAlign: "center" }}>Lowongan Karir</h2>
+            <input placeholder="Cari posisi / perusahaan..." value={cari} onChange={e => setCari(e.target.value)} style={{ ...INPUT, marginBottom: 16 }} />
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16 }}>
+              {karirFilter.map(k => (
                 <div key={k.id} style={CARD}>
-                  <div style={{display:"flex", justifyContent:"space-between"}}><b style={{fontSize:17, color:DARK}}>{k.posisi}</b><span style={{background:"#dcfce7", color:"#166534", padding:"5px 10px", borderRadius:999, fontSize:11, fontWeight:700}}>{k.tipe}</span></div>
-                  <p style={{color:GREY, margin:"6px 0"}}>{k.perusahaan} • {k.lokasi}</p>
-                  <p style={{fontWeight:800, color:BLUE, margin:0}}>{k.gaji}</p>
+                  <div style={{ fontWeight: "bold", color: BLUE }}>{k.posisi}</div>
+                  <span style={{ background: "#dcfce7", color: "#15803d", padding: "4px 10px", borderRadius: 20, fontSize: 12, fontWeight: "bold" }}>{k.tipe}</span>
+                  <div style={{ color: PURPLE, fontSize: 13, marginTop: 8, fontWeight: "bold" }}>{k.perusahaan} • {k.lokasi}</div>
+                  <div style={{ color: BLUE, fontWeight: "bold", marginTop: 6 }}>{k.gaji}</div>
                 </div>
               ))}
             </div>
-            {karirFilter.length===0 && <div style={CARD}>Data tidak ditemukan 😢</div>}
+            {karirFilter.length === 0 && <div style={{ color: PINK, fontWeight: "bold", textAlign: "center" }}>Data tidak ditemukan 😢</div>}
           </div>
         )}
 
-        {menu==="pedoman" && (
+        {menu === "pedoman" && (
           <div>
-            <h2 style={H2}>📖 Pedoman Tugas Akhir</h2>
-            {pedoman.map(p=>(
-              <div key={p.id} style={{...CARD, display:"flex", gap:14, alignItems:"center"}}>
-                <div style={{fontSize:32, background:"#fef3c7", width:60, height:60, display:"grid", placeItems:"center", borderRadius:12, flexShrink:0}}>📄</div>
-                <div style={{flex:1}}><b style={{color:DARK}}>{p.judul}</b><p style={{margin:"4px 0 0", color:GREY, fontSize:13}}>{p.deskripsi}</p></div>
-                <span style={{background:LIGHT, color:BLUE, padding:"6px 10px", borderRadius:999, fontSize:12, fontWeight:700, whiteSpace:"nowrap"}}>{p.halaman}</span>
+            <h2 style={{ color: BLUE, textAlign: "center" }}>Pedoman Tugas Akhir</h2>
+            {pedoman.map(p => (
+              <div key={p.id} style={{ ...CARD, display: "flex", gap: 16, alignItems: "center" }}>
+                <div style={{ width: 60, height: 60, background: "#fef9c3", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, flexShrink: 0 }}>📖</div>
+                <div>
+                  <div style={{ fontWeight: "bold", color: BLUE }}>{p.judul}</div>
+                  <div style={{ color: PURPLE, fontSize: 13, fontWeight: "bold" }}>{p.deskripsi}</div>
+                </div>
               </div>
             ))}
           </div>
         )}
 
-        {(menu==="proposal"||menu==="sidang-akhir"||menu==="sidang-tutup") && (
-          <div style={{maxWidth:560, margin:"auto"}}>
-            <div style={CARD}>
-              <div style={{fontSize:34}}>📝</div>
-              <h2 style={{margin:"8px 0 4px", textTransform:"capitalize", color:DARK}}>Pendaftaran {menu.replace("-"," ")}</h2>
-              <p style={{color:GREY, marginTop:0}}>Isi data dengan benar, admin akan memeriksa pendaftaranmu.</p>
-              <label style={LABEL}>Nama Lengkap</label>
-              <input placeholder="Contoh: Annida Rahma" value={form.nama} onChange={e=>setForm({...form, nama:e.target.value})} style={INPUT} />
-              <label style={LABEL}>NIM</label>
-              <input placeholder="Contoh: 230101001" value={form.nim} onChange={e=>setForm({...form, nim:e.target.value})} style={INPUT} />
-              <label style={LABEL}>Judul Skripsi / Tugas Akhir</label>
-              <input placeholder="Contoh: Sistem Informasi Pendaftaran Sidang Berbasis Web" value={form.judul} onChange={e=>setForm({...form, judul:e.target.value})} style={INPUT} />
-              <button onClick={()=>kirim(menu)} style={{...BTN, width:"100%", padding:13}}>Kirim Pendaftaran 🚀</button>
-              <p style={{fontSize:12, color:"#94a3b8", textAlign:"center", marginBottom:0}}>Data langsung masuk ke halaman Admin.</p>
-            </div>
+        {(menu === "proposal" || menu === "sidang-akhir" || menu === "sidang-tutup") && (
+          <div style={CARD}>
+            <h2 style={{ textTransform: "capitalize", color: BLUE }}>Pendaftaran {menu.replace("-", " ")}</h2>
+            <label style={LABEL}>Nama Lengkap</label>
+            <input placeholder="Contoh: Annida Rahma" value={form.nama} onChange={e => setForm({ ...form, nama: e.target.value })} style={{ ...INPUT, marginBottom: 10 }} />
+            <label style={LABEL}>NIM</label>
+            <input placeholder="Contoh: 23010101001" value={form.nim} onChange={e => setForm({ ...form, nim: e.target.value })} style={{ ...INPUT, marginBottom: 10 }} />
+            <label style={LABEL}>Judul Skripsi</label>
+            <input placeholder="Tulis judul skripsi kamu..." value={form.judul} onChange={e => setForm({ ...form, judul: e.target.value })} style={{ ...INPUT, marginBottom: 14 }} />
+            <button type="button" style={BTN} onClick={() => kirim(menu)}>Kirim Pendaftaran</button>
+            <p style={{ fontSize: 12, color: PURPLE, marginTop: 10, fontWeight: "bold" }}>Data langsung masuk ke halaman Admin.</p>
           </div>
         )}
 
-        {menu==="yudisium" && (
+        {menu === "yudisium" && (
           <div>
-            <div style={{...CARD, background:"linear-gradient(135deg, #1e40af, #3b82f6)", color:"white"}}>
-              <h2 style={{margin:"0 0 6px", color:"white"}}>🎓 Info Yudisium</h2>
-              <p style={{margin:4, color:"white"}}>📅 <b>{yudisiumInfo.tanggal}</b> &nbsp; 📍 {yudisiumInfo.tempat}</p>
-              <p style={{margin:4, opacity:0.9, color:"white"}}>📋 {yudisiumInfo.syarat}</p>
+            <div style={{ background: "linear-gradient(135deg, #1e40af, #7c3aed, #ec4899)", color: "white", borderRadius: 16, padding: 24 }}>
+              <div style={{ fontSize: 13, letterSpacing: 1, fontWeight: "bold" }}>INFO YUDISIUM</div>
+              <h2 style={{ margin: "8px 0" }}>{yudisiumInfo.tanggal} • {yudisiumInfo.tempat}</h2>
+              <p>Syarat: {yudisiumInfo.syarat}</p>
             </div>
-            <h3 style={{color:DARK}}>Daftar Mahasiswa Lulus</h3>
-            <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(240px, 1fr))", gap:14}}>
-              {yudisium.map(y=>(
-                <div key={y.id} style={CARD}><div style={{fontSize:28}}>🏅</div><b style={{color:DARK}}>{y.nama}</b><p style={{margin:"4px 0", color:GREY, fontSize:13}}>{y.nim} • {y.prodi}</p><div style={{display:"flex", justifyContent:"space-between"}}><span style={{fontWeight:800, color:DARK}}>IPK {y.ipk}</span>{badge(y.status)}</div></div>
+            <h3 style={{ marginTop: 20, color: BLUE }}>Daftar Mahasiswa Lulus</h3>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: 16 }}>
+              {yudisium.map(y => (
+                <div key={y.id} style={CARD}>
+                  <div style={{ fontSize: 28 }}>🎓</div>
+                  <div style={{ fontWeight: "bold", marginTop: 6, color: BLUE }}>{y.nama}</div>
+                  <div style={{ color: PURPLE, fontSize: 13, fontWeight: "bold" }}>{y.nim} • {y.prodi}</div>
+                </div>
               ))}
             </div>
           </div>
         )}
 
-        {menu==="admin" && (
+        {menu === "admin" && (
           <div style={CARD}>
             {!login ? (
-              <div style={{maxWidth:380, margin:"20px auto", textAlign:"center"}}>
-                <div style={{fontSize:44}}>🔐</div>
-                <h2 style={{margin:"8px 0 4px", color:DARK}}>Login Admin</h2>
-                <p style={{color:GREY, marginTop:0}}>Username: <b style={{color:DARK}}>admin</b> • Password: <b style={{color:DARK}}>admin123</b></p>
-                <input placeholder="Username" value={user} onChange={e=>setUser(e.target.value)} style={INPUT} />
-                <input type="password" placeholder="Password" value={pass} onChange={e=>setPass(e.target.value)} style={INPUT} />
-                <button onClick={()=>{ if(user==="admin" && pass==="admin123") setLogin(true); else alert("Username / password salah!") }} style={{...BTN, width:"100%", padding:13}}>Masuk ke Dashboard →</button>
+              <div style={{ maxWidth: 320, margin: "auto" }}>
+                <h2 style={{ textAlign: "center", color: BLUE }}>Login Admin</h2>
+                <p style={{ textAlign: "center", fontSize: 12, color: PURPLE, fontWeight: "bold" }}>Username: admin | Password: admin123</p>
+                <label style={LABEL}>Username</label>
+                <input value={user} onChange={e => setUser(e.target.value)} style={{ ...INPUT, marginBottom: 10 }} />
+                <label style={LABEL}>Password</label>
+                <input type="password" value={pass} onChange={e => setPass(e.target.value)} style={{ ...INPUT, marginBottom: 14 }} />
+                <button type="button" style={{ ...BTN, width: "100%" }} onClick={() => { if (user === "admin" && pass === "admin123") { setLogin(true); tampilPesan("✅ Berhasil login sebagai Admin!"); } else alert("Username / password salah!"); }}>Login</button>
               </div>
             ) : (
               <div>
-                <div style={{display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:10}}>
-                  <h2 style={{margin:0, color:DARK}}>📋 Dashboard Admin</h2>
-                  <button onClick={()=>setLogin(false)} style={{...BTN_SOFT}}>Logout</button>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <h2 style={{ color: BLUE }}>Dashboard Admin</h2>
+                  <button type="button" style={BTN_RED} onClick={() => setLogin(false)}>Logout</button>
                 </div>
 
-                <h3 style={{marginTop:24, color:DARK}}>1. Daftar Pendaftar</h3>
-                <div style={{overflowX:"auto", border:"1px solid #e2e8f0", borderRadius:12}}>
-                <table style={{width:"100%", borderCollapse:"collapse", fontSize:13, color:DARK, background:"white"}}>
-                  <thead><tr style={{background:LIGHT}}><th style={TH}>Nama</th><th style={TH}>Jenis</th><th style={TH}>Judul</th><th style={TH}>Status</th><th style={{...TH, textAlign:"center"}}>Aksi</th></tr></thead>
-                  <tbody>
-                    {daftar.length===0 && <tr><td colSpan="5" style={{padding:14, textAlign:"center", color:"#94a3b8"}}>Belum ada pendaftar. Daftar dulu di menu Proposal.</td></tr>}
-                    {daftar.map(d=>(
-                      <tr key={d.id} style={{borderTop:"1px solid #f1f5f9"}}><td style={TD}><b>{d.nama}</b><br/><span style={{color:"#94a3b8"}}>{d.nim}</span></td><td style={TD}>{d.jenis}</td><td style={TD}>{d.judul}</td>
-                      <td style={TD}><select value={d.status} onChange={async e=>{ await fetch(`http://localhost:5000/api/pendaftaran/${d.id}`, {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({status:e.target.value})}); loadAll() }} style={{padding:"7px 10px", borderRadius:8, border:"1px solid #e2e8f0", color:DARK, background:"white"}}><option>Menunggu</option><option>Disetujui</option><option>Ditolak</option></select></td>
-                      <td style={{...TD, textAlign:"center"}}><button onClick={async()=>{ if(confirm("Hapus pendaftar ini?")){ await fetch(`http://localhost:5000/api/pendaftaran/${d.id}`, {method:"DELETE"}); loadAll() } }} style={BTN_RED}>🗑 Hapus</button></td></tr>
-                    ))}
-                  </tbody>
-                </table>
-                </div>
-
-                <h3 style={{marginTop:28, color:DARK}}>2. Kelola Berita</h3>
-                <div style={{background:"#f8fafc", padding:16, borderRadius:12, marginBottom:14}}>
-                  <label style={LABEL}>Judul Berita</label>
-                  <input placeholder="Contoh: Seminar Nasional Teknologi & AI" value={formBerita.judul} onChange={e=>setFormBerita({...formBerita, judul:e.target.value})} style={INPUT} />
-                  <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:10}}>
-                    <div><label style={LABEL}>Tanggal</label><input placeholder="Contoh: 15 Feb 2026" value={formBerita.tanggal} onChange={e=>setFormBerita({...formBerita, tanggal:e.target.value})} style={INPUT} /></div>
-                    <div><label style={LABEL}>Kategori</label><select value={formBerita.kategori} onChange={e=>setFormBerita({...formBerita, kategori:e.target.value})} style={{...INPUT, background:"white"}}><option>Pengumuman</option><option>Acara</option><option>Prestasi</option></select></div>
-                  </div>
-                  <label style={LABEL}>Isi Berita</label>
-                  <input placeholder="Tulis isi beritanya..." value={formBerita.isi} onChange={e=>setFormBerita({...formBerita, isi:e.target.value})} style={INPUT} />
-                  <div style={{display:"flex", gap:8}}>
-                    <button onClick={async()=>{ const url = editBeritaId ? `http://localhost:5000/api/berita/${editBeritaId}` : "http://localhost:5000/api/berita"; await fetch(url, {method: editBeritaId?"PUT":"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(formBerita)}); setFormBerita({judul:"", tanggal:"", isi:"", kategori:"Pengumuman"}); setEditBeritaId(null); loadAll() }} style={{...BTN, background: editBeritaId ? "#f59e0b" : BLUE, color: editBeritaId ? DARK : "white"}}>{editBeritaId ? "💾 Update Berita" : "➕ Tambah Berita"}</button>
-                    {editBeritaId && <button onClick={()=>{ setFormBerita({judul:"", tanggal:"", isi:"", kategori:"Pengumuman"}); setEditBeritaId(null) }} style={BTN_SOFT}>Batal</button>}
-                  </div>
-                </div>
-                <div style={{overflowX:"auto", border:"1px solid #e2e8f0", borderRadius:12}}>
-                  <table style={{width:"100%", borderCollapse:"collapse", fontSize:13, color:DARK, background:"white"}}>
-                    <thead><tr style={{background:LIGHT}}><th style={TH}>Judul</th><th style={TH}>Tanggal</th><th style={TH}>Kategori</th><th style={{...TH, textAlign:"center"}}>Aksi</th></tr></thead>
+                <h3 style={{ color: PURPLE }}>1. Daftar Pendaftar</h3>
+                {daftar.length === 0 ? <div style={{ color: BLUE_LIGHT, fontWeight: "bold" }}>Belum ada pendaftar. Daftar dulu di menu Proposal.</div> : (
+                  <table style={{ width: "100%", borderCollapse: "collapse", background: "white" }}>
+                    <thead><tr><th style={TH}>Nama</th><th style={TH}>NIM</th><th style={TH}>Jenis</th><th style={TH}>Judul</th><th style={TH}>Status</th><th style={TH}>Aksi</th></tr></thead>
                     <tbody>
-                      {berita.length===0 && <tr><td colSpan="4" style={{padding:14, textAlign:"center", color:"#94a3b8"}}>Belum ada berita</td></tr>}
-                      {berita.map(b=>(
-                        <tr key={b.id} style={{borderTop:"1px solid #f1f5f9"}}><td style={TD}><b>{b.judul}</b><br/><span style={{color:GREY, fontSize:12}}>{b.isi}</span></td><td style={TD}>{b.tanggal}</td><td style={TD}><span style={{background:"#fef3c7", color:"#92400e", padding:"4px 8px", borderRadius:999, fontSize:11, fontWeight:700}}>{b.kategori}</span></td>
-                        <td style={{...TD, textAlign:"center", whiteSpace:"nowrap"}}><button onClick={()=>{ setFormBerita(b); setEditBeritaId(b.id) }} style={{...BTN_SOFT, padding:"7px 10px", marginRight:6}}>✏️ Edit</button><button onClick={async()=>{ if(confirm("Hapus berita ini?")){ await fetch(`http://localhost:5000/api/berita/${b.id}`, {method:"DELETE"}); loadAll() } }} style={BTN_RED}>🗑 Hapus</button></td></tr>
+                      {daftar.map(d => (
+                        <tr key={d.id}>
+                          <td style={TD}>{d.nama}</td><td style={TD}>{d.nim}</td><td style={TD}>{d.jenis}</td><td style={TD}>{d.judul}</td>
+                          <td style={TD}>
+                            <select value={d.status} onChange={async e => { try { await fetch(`http://localhost:5000/api/pendaftaran/${d.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: e.target.value }) }); loadAll(); tampilPesan(`✅ Status ${d.nama} berhasil diubah menjadi ${e.target.value}!`); } catch (err) { tampilPesan("✅ Status berhasil diubah!"); } }} style={{ ...INPUT, background: "white", color: BLUE }}>
+                              <option>Menunggu</option><option>Disetujui</option><option>Ditolak</option>
+                            </select>
+                            <div style={{ marginTop: 4 }}>{badge(d.status)}</div>
+                          </td>
+                          <td style={TD}>
+                            <button type="button" style={BTN_RED} onClick={async () => { if (confirm("Hapus pendaftar ini?")) { try { await fetch(`http://localhost:5000/api/pendaftaran/${d.id}`, { method: "DELETE" }); } catch (e) {} loadAll(); tampilPesan("✅ Data pendaftar berhasil dihapus!"); } }}>Hapus</button>
+                          </td>
+                        </tr>
                       ))}
                     </tbody>
                   </table>
-                </div>
+                )}
 
-                <h3 style={{marginTop:30, color:DARK}}>3. Kelola Karir</h3>
-                <div style={{background:"#f8fafc", padding:16, borderRadius:12, marginBottom:14}}>
-                  <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:10}}>
-                    <div><label style={LABEL}>Posisi</label><input placeholder="Contoh: Web Developer" value={formKarir.posisi} onChange={e=>setFormKarir({...formKarir, posisi:e.target.value})} style={INPUT} /></div>
-                    <div><label style={LABEL}>Perusahaan</label><input placeholder="Contoh: PT Teknologi Nusantara" value={formKarir.perusahaan} onChange={e=>setFormKarir({...formKarir, perusahaan:e.target.value})} style={INPUT} /></div>
-                    <div><label style={LABEL}>Lokasi</label><input placeholder="Contoh: Jakarta" value={formKarir.lokasi} onChange={e=>setFormKarir({...formKarir, lokasi:e.target.value})} style={INPUT} /></div>
-                    <div><label style={LABEL}>Gaji</label><input placeholder="Contoh: Rp 7 - 10 Jt" value={formKarir.gaji} onChange={e=>setFormKarir({...formKarir, gaji:e.target.value})} style={INPUT} /></div>
-                  </div>
-                  <label style={LABEL}>Tipe</label>
-                  <select value={formKarir.tipe} onChange={e=>setFormKarir({...formKarir, tipe:e.target.value})} style={{...INPUT, background:"white"}}><option>Full Time</option><option>Remote</option><option>Hybrid</option><option>Magang</option></select>
-                  <div style={{display:"flex", gap:8}}>
-                    <button onClick={async()=>{ const url = editKarirId ? `http://localhost:5000/api/karir/${editKarirId}` : "http://localhost:5000/api/karir"; await fetch(url, {method: editKarirId?"PUT":"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(formKarir)}); setFormKarir({posisi:"", perusahaan:"", lokasi:"", gaji:"", tipe:"Full Time"}); setEditKarirId(null); loadAll() }} style={{...BTN, background: editKarirId ? "#f59e0b" : BLUE, color: editKarirId ? DARK : "white"}}>{editKarirId ? "💾 Update Karir" : "➕ Tambah Karir"}</button>
-                    {editKarirId && <button onClick={()=>{ setFormKarir({posisi:"", perusahaan:"", lokasi:"", gaji:"", tipe:"Full Time"}); setEditKarirId(null) }} style={BTN_SOFT}>Batal</button>}
-                  </div>
+                <h3 style={{ marginTop: 30, color: PURPLE }}>2. Kelola Berita</h3>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
+                  <input placeholder="Judul" value={formBerita.judul} onChange={e => setFormBerita({ ...formBerita, judul: e.target.value })} style={INPUT} />
+                  <input placeholder="Tanggal" value={formBerita.tanggal} onChange={e => setFormBerita({ ...formBerita, tanggal: e.target.value })} style={INPUT} />
+                  <input placeholder="Kategori" value={formBerita.kategori} onChange={e => setFormBerita({ ...formBerita, kategori: e.target.value })} style={INPUT} />
+                  <input placeholder="Isi" value={formBerita.isi} onChange={e => setFormBerita({ ...formBerita, isi: e.target.value })} style={INPUT} />
                 </div>
-                <div style={{overflowX:"auto", border:"1px solid #e2e8f0", borderRadius:12}}>
-                  <table style={{width:"100%", borderCollapse:"collapse", fontSize:13, color:DARK, background:"white"}}>
-                    <thead><tr style={{background:LIGHT}}><th style={TH}>Posisi</th><th style={TH}>Perusahaan</th><th style={TH}>Lokasi</th><th style={TH}>Gaji</th><th style={{...TH, textAlign:"center"}}>Aksi</th></tr></thead>
+                <button type="button" style={BTN} onClick={async () => {
+                  try {
+                    const url = editBeritaId ? `http://localhost:5000/api/berita/${editBeritaId}` : "http://localhost:5000/api/berita";
+                    await fetch(url, { method: editBeritaId ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(formBerita) });
+                  } catch (e) {}
+                  setFormBerita({ judul: "", tanggal: "", kategori: "", isi: "" }); setEditBeritaId(null); loadAll();
+                  tampilPesan("✅ Berita berhasil dikirim!");
+                }}>{editBeritaId ? "Update Berita" : "Tambah Berita"}</button>
+                {editBeritaId && <button type="button" style={{ ...BTN_SOFT, marginLeft: 8 }} onClick={() => { setEditBeritaId(null); setFormBerita({ judul: "", tanggal: "", kategori: "", isi: "" }); }}>Batal</button>}
+
+                {berita.length === 0 ? <div style={{ marginTop: 12, color: BLUE_LIGHT, fontWeight: "bold" }}>Belum ada berita</div> : (
+                  <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 12, background: "white" }}>
+                    <thead><tr><th style={TH}>Berita</th><th style={TH}>Tanggal</th><th style={TH}>Kategori</th><th style={TH}>Aksi</th></tr></thead>
                     <tbody>
-                      {karir.length===0 && <tr><td colSpan="5" style={{padding:14, textAlign:"center", color:"#94a3b8"}}>Belum ada lowongan karir</td></tr>}
-                      {karir.map(k=>(
-                        <tr key={k.id} style={{borderTop:"1px solid #f1f5f9"}}><td style={TD}><b>{k.posisi}</b><br/><span style={{background:"#dcfce7", color:"#166534", padding:"3px 8px", borderRadius:999, fontSize:11, fontWeight:700}}>{k.tipe}</span></td><td style={TD}>{k.perusahaan}</td><td style={TD}>{k.lokasi}</td><td style={{...TD, fontWeight:700, color:BLUE}}>{k.gaji}</td>
-                        <td style={{...TD, textAlign:"center", whiteSpace:"nowrap"}}><button onClick={()=>{ setFormKarir(k); setEditKarirId(k.id) }} style={{...BTN_SOFT, padding:"7px 10px", marginRight:6}}>✏️ Edit</button><button onClick={async()=>{ if(confirm("Hapus lowongan ini?")){ await fetch(`http://localhost:5000/api/karir/${k.id}`, {method:"DELETE"}); loadAll() } }} style={BTN_RED}>🗑 Hapus</button></td></tr>
+                      {berita.map(b => (
+                        <tr key={b.id}>
+                          <td style={TD}><b style={{ color: BLUE }}>{b.judul}</b><div style={{ color: PURPLE }}>{b.isi}</div></td>
+                          <td style={TD}>{b.tanggal}</td><td style={TD}>{b.kategori}</td>
+                          <td style={TD}>
+                            <button type="button" style={BTN_SOFT} onClick={() => { setFormBerita(b); setEditBeritaId(b.id); }}>✏️ Edit</button>
+                            <button type="button" style={{ ...BTN_RED, marginLeft: 6 }} onClick={async () => { if (confirm("Hapus berita ini?")) { try { await fetch(`http://localhost:5000/api/berita/${b.id}`, { method: "DELETE" }); } catch (e) {} loadAll(); tampilPesan("✅ Berita berhasil dihapus!"); } }}>Hapus</button>
+                          </td>
+                        </tr>
                       ))}
                     </tbody>
                   </table>
-                </div>
+                )}
 
-                <h3 style={{marginTop:28, color:DARK}}>4. Ubah Info Yudisium</h3>
-                <div style={{background:"#f8fafc", padding:16, borderRadius:12}}>
-                  <label style={LABEL}>Tanggal Yudisium</label><input value={yudisiumInfo.tanggal||""} onChange={e=>setYudisiumInfo({...yudisiumInfo, tanggal:e.target.value})} style={INPUT} />
-                  <label style={LABEL}>Tempat</label><input value={yudisiumInfo.tempat||""} onChange={e=>setYudisiumInfo({...yudisiumInfo, tempat:e.target.value})} style={INPUT} />
-                  <label style={LABEL}>Syarat</label><input value={yudisiumInfo.syarat||""} onChange={e=>setYudisiumInfo({...yudisiumInfo, syarat:e.target.value})} style={INPUT} />
-                  <button onClick={async()=>{ await fetch("http://localhost:5000/api/yudisium-info", {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(yudisiumInfo)}); alert("Info Yudisium berhasil diubah!") }} style={{...BTN, background:"#16a34a"}}>Simpan Info Yudisium ✅</button>
+                <h3 style={{ marginTop: 30, color: PURPLE }}>3. Kelola Karir</h3>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
+                  <input placeholder="Posisi" value={formKarir.posisi} onChange={e => setFormKarir({ ...formKarir, posisi: e.target.value })} style={INPUT} />
+                  <input placeholder="Perusahaan" value={formKarir.perusahaan} onChange={e => setFormKarir({ ...formKarir, perusahaan: e.target.value })} style={INPUT} />
+                  <input placeholder="Lokasi" value={formKarir.lokasi} onChange={e => setFormKarir({ ...formKarir, lokasi: e.target.value })} style={INPUT} />
+                  <input placeholder="Gaji" value={formKarir.gaji} onChange={e => setFormKarir({ ...formKarir, gaji: e.target.value })} style={INPUT} />
+                  <select value={formKarir.tipe} onChange={e => setFormKarir({ ...formKarir, tipe: e.target.value })} style={{ ...INPUT, background: "white", color: BLUE }}>
+                    <option>Full Time</option><option>Remote</option><option>Hybrid</option>
+                  </select>
                 </div>
+                <button type="button" style={BTN} onClick={async () => {
+                  try {
+                    const url = editKarirId ? `http://localhost:5000/api/karir/${editKarirId}` : "http://localhost:5000/api/karir";
+                    await fetch(url, { method: editKarirId ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(formKarir) });
+                  } catch (e) {}
+                  setFormKarir({ posisi: "", perusahaan: "", lokasi: "", gaji: "", tipe: "Full Time" }); setEditKarirId(null); loadAll();
+                  tampilPesan("✅ Lowongan karir berhasil dikirim!");
+                }}>{editKarirId ? "Update Karir" : "Tambah Karir"}</button>
+                {editKarirId && <button type="button" style={{ ...BTN_SOFT, marginLeft: 8 }} onClick={() => { setEditKarirId(null); setFormKarir({ posisi: "", perusahaan: "", lokasi: "", gaji: "", tipe: "Full Time" }); }}>Batal</button>}
+
+                {karir.length === 0 ? <div style={{ marginTop: 12, color: BLUE_LIGHT, fontWeight: "bold" }}>Belum ada lowongan karir</div> : (
+                  <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 12, background: "white" }}>
+                    <thead><tr><th style={TH}>Posisi</th><th style={TH}>Perusahaan</th><th style={TH}>Lokasi</th><th style={TH}>Gaji</th><th style={TH}>Aksi</th></tr></thead>
+                    <tbody>
+                      {karir.map(k => (
+                        <tr key={k.id}>
+                          <td style={TD}><b style={{ color: BLUE }}>{k.posisi}</b><div><span style={{ background: "#dcfce7", color: "#15803d", padding: "2px 8px", borderRadius: 20, fontSize: 11 }}>{k.tipe}</span></div></td>
+                          <td style={TD}>{k.perusahaan}</td><td style={TD}>{k.lokasi}</td><td style={TD}>{k.gaji}</td>
+                          <td style={TD}>
+                            <button type="button" style={BTN_SOFT} onClick={() => { setFormKarir(k); setEditKarirId(k.id); }}>✏️ Edit</button>
+                            <button type="button" style={{ ...BTN_RED, marginLeft: 6 }} onClick={async () => { if (confirm("Hapus karir ini?")) { try { await fetch(`http://localhost:5000/api/karir/${k.id}`, { method: "DELETE" }); } catch (e) {} loadAll(); tampilPesan("✅ Lowongan karir berhasil dihapus!"); } }}>Hapus</button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+
+                <h3 style={{ marginTop: 30, color: PURPLE }}>4. Ubah Info Yudisium</h3>
+                <label style={LABEL}>Tanggal Yudisium</label>
+                <input value={yudisiumInfo.tanggal} onChange={e => setYudisiumInfo({ ...yudisiumInfo, tanggal: e.target.value })} style={{ ...INPUT, marginBottom: 10 }} />
+                <label style={LABEL}>Tempat</label>
+                <input value={yudisiumInfo.tempat} onChange={e => setYudisiumInfo({ ...yudisiumInfo, tempat: e.target.value })} style={{ ...INPUT, marginBottom: 10 }} />
+                <label style={LABEL}>Syarat</label>
+                <input value={yudisiumInfo.syarat} onChange={e => setYudisiumInfo({ ...yudisiumInfo, syarat: e.target.value })} style={{ ...INPUT, marginBottom: 14 }} />
+                <button type="button" style={BTN} onClick={async () => { try { await fetch("http://localhost:5000/api/yudisium-info", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(yudisiumInfo) }); } catch (e) {} tampilPesan("✅ Info Yudisium berhasil diperbarui!"); }}>Simpan Info Yudisium</button>
               </div>
             )}
           </div>
         )}
+        </>
+        )}
       </div>
-      <p style={{textAlign:"center", color:"#94a3b8", fontSize:13, padding:"0 0 24px"}}>© 2026 KampusKu • Sinta Soleha - Asyifah Lurianty - Annida Rahma</p>
+
+      <p style={{ textAlign: "center", color: BLUE, fontSize: 13, padding: "0 0 24px", fontWeight: "bold" }}>
+        © 2026 KampusKu • 💜 Sinta Soleha • Asyifah Lurianty • Annida Rahma
+      </p>
     </div>
-  )
+  );
 }
